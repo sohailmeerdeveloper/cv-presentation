@@ -1,0 +1,74 @@
+@import '@fontsource-variable/geist';
+@import 'tailwindcss';
+
+/*
+ * Tailwind theme tokens — the palette and type scale from the design system.
+ * Components use these (bg-paper, text-ink, text-accent, text-title, …)
+ * instead of hard-coded values. Raw values for SVG live in theme.ts.
+ */
+@theme {
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --color-ink: #111317;
+  --color-paper: #fafaf8;
+  --color-accent: #3b5bff;
+  --color-mute: #8a8f98;
+  --color-line: #dcdde1;
+  --color-soft: #eef0f6;
+  --color-accent-soft: #e4e9ff;
+
+  /* Fluid type: scales from a laptop to a large projector without overflow. */
+  --text-display: clamp(4rem, 13vmin, 10.5rem);
+  --text-display--line-height: 0.92;
+  --text-display--letter-spacing: -0.045em;
+  --text-title: clamp(2.5rem, 6vw, 5.5rem);
+  --text-title--line-height: 1;
+  --text-title--letter-spacing: -0.035em;
+  --text-subtitle: clamp(1.5rem, 3vw, 2.75rem);
+  --text-subtitle--line-height: 1.1;
+  --text-subtitle--letter-spacing: -0.02em;
+  --text-body: clamp(1rem, 1.6vw, 1.5rem);
+  --text-body--line-height: 1.4;
+  --text-label: clamp(0.7rem, 0.9vw, 0.9rem);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+/* Every scene: exactly one viewport, never scrolls. */
+.stage {
+  position: fixed;
+  inset: 0;
+  width: 100dvw;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* Heading weight + tight tracking shared by every scene title. */
+.heading {
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+button {
+  font-family: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}
