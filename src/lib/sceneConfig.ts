@@ -9,26 +9,30 @@
 export interface SceneMeta {
   /** Short human title, shown on the phone so the presenter knows what's up. */
   title: string
-  /** Number of internal beats. Most scenes have 1; Scene 6 has 3. */
+  /** Number of internal beats. Most scenes have 1; "Why does it matter?" has 3. */
   beats: number
   /** Presenter attribution for the corner label (Scenes 4–7 and 9–12). */
   presenter?: 'Sohail' | 'Asim'
 }
 
 export const SCENES: SceneMeta[] = [
-  { title: 'Title' , beats: 1 },
-  { title: 'Dive in: CV (Curriculum Vitae)', beats: 1 },
-  { title: 'What is a CV? — "Hi! I need a job."', beats: 1 },
+  { title: 'Title: Sohail and Asim', beats: 1 },
+  { title: 'Dive into the globe: CV', beats: 1 },
+  { title: '"Hi! I need a job."', beats: 1, presenter: 'Sohail' },
   { title: 'What does CV actually mean?', beats: 1, presenter: 'Sohail' },
   { title: 'CV vs. Resume', beats: 1, presenter: 'Sohail' },
   { title: 'Why does it matter?', beats: 3, presenter: 'Sohail' },
   { title: 'Where are CVs used?', beats: 1, presenter: 'Sohail' },
   { title: 'Handoff: how do you build one?', beats: 1 },
-  { title: "Let's build one, step by step", beats: 1, presenter: 'Asim' },
-  { title: 'Education', beats: 1, presenter: 'Asim' },
-  { title: 'Experience', beats: 1, presenter: 'Asim' },
-  { title: 'Skills — and a few extras', beats: 1, presenter: 'Asim' },
-  { title: 'Back to the title', beats: 1 },
+  { title: "Let's build one together", beats: 1, presenter: 'Asim' },
+  { title: '1. Personal details', beats: 1, presenter: 'Asim' },
+  { title: '2. Profile summary', beats: 1, presenter: 'Asim' },
+  { title: '3. Education', beats: 1, presenter: 'Asim' },
+  { title: '4. Experience', beats: 1, presenter: 'Asim' },
+  { title: '5. Projects', beats: 1, presenter: 'Asim' },
+  { title: '6. Skills & languages', beats: 1, presenter: 'Asim' },
+  { title: 'Final check: ready to send', beats: 1, presenter: 'Asim' },
+  { title: 'Back to the globe', beats: 1 },
   { title: 'Thank You!', beats: 1 },
 ]
 

@@ -1,35 +1,34 @@
-@import '@fontsource-variable/geist';
+@import '@fontsource-variable/fraunces/full.css';
+@import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource-variable/caveat';
 @import 'tailwindcss';
 
 /*
- * Tailwind theme tokens — the palette and type scale from the design system.
- * Components use these (bg-paper, text-ink, text-accent, text-title, …)
- * instead of hard-coded values. Raw values for SVG live in theme.ts.
+ * Theme — "paper on a night desk".
+ * Each slide is a sheet of cream paper resting on a deep navy backdrop.
+ * Display type is Fraunces (a soft, slightly quirky serif), body is
+ * Plus Jakarta Sans, and the hand-written notes are Caveat.
  */
 @theme {
-  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Fraunces Variable', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-hand: 'Caveat Variable', 'Segoe Print', cursive;
 
-  --color-ink: #111317;
-  --color-paper: #fafaf8;
-  --color-accent: #3b5bff;
-  --color-mute: #8a8f98;
-  --color-line: #dcdde1;
-  --color-soft: #eef0f6;
-  --color-accent-soft: #e4e9ff;
-
-  /* Fluid type: scales from a laptop to a large projector without overflow. */
-  --text-display: clamp(4rem, 13vmin, 10.5rem);
-  --text-display--line-height: 0.92;
-  --text-display--letter-spacing: -0.045em;
-  --text-title: clamp(2.5rem, 6vw, 5.5rem);
-  --text-title--line-height: 1;
-  --text-title--letter-spacing: -0.035em;
-  --text-subtitle: clamp(1.5rem, 3vw, 2.75rem);
-  --text-subtitle--line-height: 1.1;
-  --text-subtitle--letter-spacing: -0.02em;
-  --text-body: clamp(1rem, 1.6vw, 1.5rem);
-  --text-body--line-height: 1.4;
-  --text-label: clamp(0.7rem, 0.9vw, 0.9rem);
+  --color-night: #0e1726;
+  --color-night-2: #16233a;
+  --color-paper: #fbf7ef;
+  --color-paper-2: #f3ecdf;
+  --color-ink: #1b2433;
+  --color-ink-2: #3a4456;
+  --color-mute: #7a8191;
+  --color-line: #e3dac8;
+  --color-accent: #e8613c;
+  --color-accent-soft: #fbe1d6;
+  --color-blue: #2f5da8;
+  --color-blue-soft: #dfe8f7;
+  --color-teal: #23897d;
+  --color-teal-soft: #d8efeb;
+  --color-marker: #ffd84d;
 }
 
 html,
@@ -38,7 +37,7 @@ body,
   height: 100%;
   margin: 0;
   overflow: hidden;
-  background: var(--color-paper);
+  background: var(--color-night);
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -46,7 +45,6 @@ body,
   overscroll-behavior: none;
 }
 
-/* Every scene: exactly one viewport, never scrolls. */
 .stage {
   position: fixed;
   inset: 0;
@@ -55,20 +53,93 @@ body,
   overflow: hidden;
 }
 
-/* Heading weight + tight tracking shared by every scene title. */
-.heading {
-  font-weight: 700;
-  text-wrap: balance;
+.font-display {
+  font-family: var(--font-display);
+  font-variation-settings: 'SOFT' 100, 'WONK' 1;
+}
+
+.font-hand {
+  font-family: var(--font-hand);
 }
 
 button {
   font-family: inherit;
 }
 
+/* --------------------------------------------------------------- paper */
+
+.sheet {
+  position: absolute;
+  inset: 2.2vmin;
+  border-radius: 1.4vmin;
+  overflow: hidden;
+  background-color: var(--color-paper);
+  border: 1px solid rgba(27, 36, 51, 0.18);
+  box-shadow:
+    0 0 0 0.45vmin rgba(251, 247, 239, 0.08),
+    0 2.4vmin 6vmin rgba(0, 0, 0, 0.45),
+    0 0.4vmin 1vmin rgba(0, 0, 0, 0.25);
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  will-change: transform;
+}
+
+/* fine paper grain + a faint inner frame, like a printed page */
+.sheet::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .28 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  z-index: 0;
+}
+
+.sheet::after {
+  content: '';
+  position: absolute;
+  inset: 1.6vmin;
+  border: 1px solid rgba(27, 36, 51, 0.1);
+  border-radius: 0.8vmin;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.sheet > * {
+  z-index: 1;
+}
+
+/* ------------------------------------------------- hand-drawn headings */
+
+.draw-text tspan {
+  fill-opacity: 0;
+  stroke-dasharray: var(--dash, 900);
+  stroke-dashoffset: var(--dash, 900);
+}
+
+.draw-text.ready tspan {
+  animation:
+    dt-draw var(--dur, 1.4s) cubic-bezier(0.55, 0.1, 0.35, 1) forwards,
+    dt-fill 0.7s ease forwards;
+  animation-delay: var(--d, 0s), var(--fd, 1s);
+}
+
+@keyframes dt-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes dt-fill {
+  to {
+    fill-opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
+  .draw-text.ready tspan {
+    animation-duration: 0.01s;
+    animation-delay: 0s;
   }
 }

@@ -1,6 +1,6 @@
 /**
  * Chooses the view for this device:
- *   width <= 768px → phone remote (ControlRemote)
+ *   width <= 768px (or a sideways phone) → phone remote (ControlRemote)
  *   otherwise      → projector (SceneManager)
  * Detection is by viewport width, not user-agent. For testing, append
  * `?view=remote` or `?view=screen` to force either view.
@@ -15,7 +15,10 @@ const REMOTE_MAX_WIDTH = 768
 const detectRole = (): Role => {
   const forced = new URLSearchParams(window.location.search).get('view')
   if (forced === 'remote' || forced === 'screen') return forced
-  return window.innerWidth <= REMOTE_MAX_WIDTH ? 'remote' : 'screen'
+  if (window.innerWidth <= REMOTE_MAX_WIDTH) return 'remote'
+  // a phone turned sideways is still a phone
+  const coarse = window.matchMedia?.('(pointer: coarse)').matches
+  return coarse && Math.min(window.innerWidth, window.innerHeight) <= 520 ? 'remote' : 'screen'
 }
 
 function View({ role }: { role: Role }) {

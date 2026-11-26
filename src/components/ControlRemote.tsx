@@ -3,7 +3,7 @@
  *
  *   top     "Control" lock switch + connection state + this device's id
  *   middle  current scene: "Scene 6 / 14 • 2 of 3", its title, and what's next
- *   bottom  big Back / Next buttons (≥ 72 px tall, thumb-friendly)
+ *   bottom  huge Next (top) and Back buttons filling half the screen
  *
  * When another device holds the lock, Back/Next are greyed out and inert,
  * and the progress label is replaced by "Another device is controlling this
@@ -38,8 +38,8 @@ export function ControlRemote({ control }: { control: RealtimeControl }) {
   // Let the page background match the remote's dark UI.
   useEffect(() => {
     const prev = document.body.style.background
-    document.body.style.background = colors.ink
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', colors.ink)
+    document.body.style.background = colors.night
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', colors.night)
     return () => {
       document.body.style.background = prev
     }
@@ -89,7 +89,7 @@ export function ControlRemote({ control }: { control: RealtimeControl }) {
   }
 
   return (
-    <div className="fixed inset-0 flex select-none flex-col bg-ink text-paper" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
+    <div className="fixed inset-0 flex select-none flex-col bg-night text-paper" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
       {/* ------------------------------------------------ top bar */}
       <header className="flex items-center justify-between gap-3 px-5 pt-5">
         <div className="flex min-w-0 flex-col">
@@ -138,7 +138,7 @@ export function ControlRemote({ control }: { control: RealtimeControl }) {
       </div>
 
       {/* --------------------------------------------- now showing */}
-      <section className="flex flex-1 flex-col items-center justify-center px-6 text-center">
+      <section className="flex flex-col items-center justify-center px-6 pt-4 text-center">
         <AnimatePresence mode="wait">
           {disabled ? (
             <motion.div
@@ -172,21 +172,21 @@ export function ControlRemote({ control }: { control: RealtimeControl }) {
                   </span>
                 )}
               </div>
-              <div className="mt-2 text-[28px] font-bold leading-tight tracking-[-0.02em]">{scene.title}</div>
+              <div className="mt-1 font-display text-[24px] font-bold leading-tight">{scene.title}</div>
               {scene.presenter && (
                 <div className="mt-3 rounded-full bg-white/10 px-3 py-1 text-[12px] font-semibold uppercase tracking-[0.14em] text-paper/70">
                   Presenter: {scene.presenter}
                 </div>
               )}
-              <div className="mt-6 text-[13px] text-paper/40">{nextScene ? <>Next: {next.index === position.index ? `${scene.title} (${next.beat + 1} of ${scene.beats})` : nextScene.title}</> : 'End of presentation'}</div>
+              <div className="mt-3 text-[13px] text-paper/40">{nextScene ? <>Next: {next.index === position.index ? `${scene.title} (${next.beat + 1} of ${scene.beats})` : nextScene.title}</> : 'End of presentation'}</div>
 
               {/* mini progress */}
-              <div className="mt-6 flex gap-1.5">
+              <div className="mt-3 flex gap-1">
                 {SCENES.map((_, i) => (
                   <span
                     key={i}
                     className="block h-1.5 rounded-full transition-all duration-300"
-                    style={{ width: i === position.index ? 18 : 6, backgroundColor: i <= position.index ? colors.accent : 'rgba(255,255,255,0.2)' }}
+                    style={{ width: i === position.index ? 16 : 5, backgroundColor: i <= position.index ? colors.accent : 'rgba(255,255,255,0.2)' }}
                   />
                 ))}
               </div>
@@ -201,7 +201,7 @@ export function ControlRemote({ control }: { control: RealtimeControl }) {
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
-              className="mt-6 rounded-xl bg-white/10 px-4 py-2.5 text-[13px] text-paper/90"
+              className="mt-3 rounded-xl bg-white/10 px-4 py-2.5 text-[13px] text-paper/90"
             >
               {notice}
             </motion.div>
@@ -209,46 +209,49 @@ export function ControlRemote({ control }: { control: RealtimeControl }) {
         </AnimatePresence>
 
         {!disabled && !isFirst(position) && (
-          <button type="button" onClick={restart} className="mt-6 text-[12px] font-semibold uppercase tracking-[0.14em] text-paper/30 underline-offset-4 active:text-paper/70">
+          <button type="button" onClick={restart} className="mt-3 text-[12px] font-semibold uppercase tracking-[0.14em] text-paper/30 underline-offset-4 active:text-paper/70">
             Restart from Scene 1
           </button>
         )}
       </section>
 
-      {/* ------------------------------------------ Back / Next */}
-      <nav className="grid grid-cols-2 gap-3 px-4 pt-2" style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}>
-        <button
-          type="button"
-          onClick={() => press(-1)}
-          aria-disabled={disabled || isFirst(position)}
-          className="flex min-h-[88px] items-center justify-center gap-2 rounded-2xl border border-white/15 text-[20px] font-bold transition-transform"
-          style={{
-            backgroundColor: pressed === 'back' ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.06)',
-            opacity: disabled ? 0.3 : isFirst(position) ? 0.5 : 1,
-            transform: pressed === 'back' ? 'scale(0.97)' : 'none',
-          }}
-        >
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-            <path d="M15 5l-7 7 7 7" />
-          </svg>
-          Back
-        </button>
+      {/* ------------------------------------------ Back / Next (huge) */}
+      <nav className="flex flex-1 flex-col gap-3 px-3 pt-3" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))', minHeight: '52dvh' }}>
         <button
           type="button"
           onClick={() => press(1)}
           aria-disabled={disabled || isLast(position)}
-          className="flex min-h-[88px] items-center justify-center gap-2 rounded-2xl text-[20px] font-bold text-white"
+          className="flex flex-[1.7] items-center justify-center gap-3 rounded-[28px] text-[34px] font-extrabold text-white"
           style={{
             backgroundColor: disabled ? colors.mute : colors.accent,
             opacity: disabled ? 0.3 : isLast(position) ? 0.5 : 1,
             transform: pressed === 'next' ? 'scale(0.97)' : 'none',
             filter: pressed === 'next' ? 'brightness(1.2)' : 'none',
+            boxShadow: '0 10px 30px rgba(232,97,60,0.35), inset 0 -6px 0 rgba(0,0,0,0.15)',
+            transition: 'transform .12s',
           }}
         >
           Next
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <path d="M9 5l7 7-7 7" />
           </svg>
+        </button>
+        <button
+          type="button"
+          onClick={() => press(-1)}
+          aria-disabled={disabled || isFirst(position)}
+          className="flex flex-1 items-center justify-center gap-3 rounded-[28px] border-2 border-white/20 text-[28px] font-bold"
+          style={{
+            backgroundColor: pressed === 'back' ? 'rgba(255,255,255,0.2)' : 'rgba(255,255,255,0.08)',
+            opacity: disabled ? 0.3 : isFirst(position) ? 0.5 : 1,
+            transform: pressed === 'back' ? 'scale(0.97)' : 'none',
+            transition: 'transform .12s',
+          }}
+        >
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M15 5l-7 7 7 7" />
+          </svg>
+          Back
         </button>
       </nav>
     </div>
