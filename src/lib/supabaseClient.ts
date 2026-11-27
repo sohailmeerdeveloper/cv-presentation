@@ -5,7 +5,9 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js'
  * opening the same URL on the projector and the phone puts them on this
  * channel automatically.
  */
-export const SESSION_ID = 'cv-presentation-sohail-asim'
+export const SESSION_ID = 'cv-presentation-sohail-asim' + (import.meta.env.DEV ? '-dev' : '')
+// ↑ the local dev server uses its own channel, so testing on a laptop can
+//   never move the slides of the real, live presentation.
 
 /*
  * Only the *publishable* (anon) key is ever used here — it is designed to be

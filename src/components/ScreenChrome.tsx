@@ -51,7 +51,7 @@ function NavButton({ dir, disabled, coarse, onClick }: { dir: 1 | -1; disabled: 
 }
 
 export function ScreenChrome({ control }: { control: RealtimeControl }) {
-  const { connected, position, navigateLocal } = control
+  const { connected, position, navigateLocal, keyboardLock, setKeyboardLock } = control
   const [isFullscreen, setIsFullscreen] = useState(false)
   const coarse = typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches
   const [awake, setAwake] = useState(true)
@@ -91,17 +91,52 @@ export function ScreenChrome({ control }: { control: RealtimeControl }) {
         <motion.div className="h-full" style={{ background: colors.accent, transformOrigin: 'left' }} initial={false} animate={{ scaleX: progress }} transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }} />
       </div>
 
-      <div className="fixed bottom-[1.4vmin] left-[1.4vmin] z-50" style={{ opacity: 0.6 }} title={connected ? 'Remote connected' : 'Remote offline: arrow keys still work'}>
+      <div className="fixed bottom-[1.4vmin] left-[1.4vmin] z-50" style={{ opacity: 0.6 }} title={keyboardLock ? 'Locked to keyboard' : connected ? 'Remote connected' : 'Remote offline: arrow keys still work'}>
         <motion.span
           className="block rounded-full"
-          style={{ width: 9, height: 9, backgroundColor: connected ? '#3DDC84' : colors.mute }}
-          animate={connected ? { scale: [1, 1.3, 1] } : { scale: 1 }}
-          transition={connected ? { duration: 2, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.2 }}
+          style={{ width: 9, height: 9, backgroundColor: connected && !keyboardLock ? '#3DDC84' : colors.mute }}
+          animate={connected && !keyboardLock ? { scale: [1, 1.3, 1] } : { scale: 1 }}
+          transition={connected && !keyboardLock ? { duration: 2, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.2 }}
         />
       </div>
 
-      <NavButton dir={-1} disabled={isFirst(position)} coarse={coarse} onClick={() => navigateLocal(-1)} />
-      <NavButton dir={1} disabled={isLast(position)} coarse={coarse} onClick={() => navigateLocal(1)} />
+      {/* locked = keyboard only, so the edge buttons step aside */}
+      <NavButton dir={-1} disabled={keyboardLock || isFirst(position)} coarse={coarse} onClick={() => navigateLocal(-1)} />
+      <NavButton dir={1} disabled={keyboardLock || isLast(position)} coarse={coarse} onClick={() => navigateLocal(1)} />
+
+      {/* Keyboard lock: silent switch. On = phones ignored, only the
+          keyboard's arrow keys move slides. Always off on page load. */}
+      <button
+        type="button"
+        role="switch"
+        aria-checked={keyboardLock}
+        aria-label="Lock to keyboard"
+        onClick={(e) => {
+          setKeyboardLock(!keyboardLock)
+          e.currentTarget.blur() // so Space/Enter never toggle it by accident
+        }}
+        onKeyDown={(e) => e.preventDefault()}
+        className="fixed bottom-[1.6vmin] z-50 block cursor-pointer rounded-full border transition-opacity duration-200"
+        style={{
+          left: 'calc(1.4vmin + 22px)',
+          width: 44,
+          height: 24,
+          background: keyboardLock ? colors.accent : 'rgba(255,255,255,0.12)',
+          borderColor: keyboardLock ? 'rgba(255,255,255,0.7)' : 'rgba(255,255,255,0.3)',
+          opacity: keyboardLock ? 0.95 : 0.45,
+        }}
+      >
+        <span
+          className="absolute top-[2px] flex h-[18px] w-[18px] items-center justify-center rounded-full bg-white shadow transition-[left] duration-200"
+          style={{ left: keyboardLock ? 22 : 2 }}
+          aria-hidden
+        >
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke={keyboardLock ? colors.accent : colors.mute} strokeWidth="3" strokeLinecap="round">
+            <rect x="5" y="11" width="14" height="10" rx="2" fill={keyboardLock ? colors.accent : 'none'} />
+            <path d={keyboardLock ? 'M8 11V7a4 4 0 0 1 8 0v4' : 'M8 11V7a4 4 0 0 1 7.5-2'} />
+          </svg>
+        </span>
+      </button>
 
       <motion.button
         type="button"

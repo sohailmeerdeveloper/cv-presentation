@@ -63,7 +63,9 @@ const openVariants = {
 }
 
 export function SceneManager({ control }: { control: RealtimeControl }) {
-  const { position, navigateLocal } = control
+  const { position, navigateLocal, keyboardLock } = control
+  const kbLock = useRef(keyboardLock)
+  kbLock.current = keyboardLock
 
   /* direction bookkeeping (set before the new tree renders) */
   const prev = useRef<Position>(position)
@@ -80,6 +82,8 @@ export function SceneManager({ control }: { control: RealtimeControl }) {
   /* keyboard + swipe fallback */
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // a held-down key must not machine-gun through the slides
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
       if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ' || e.key === 'Enter') {
         e.preventDefault()
         navigateLocal(1)
@@ -95,6 +99,7 @@ export function SceneManager({ control }: { control: RealtimeControl }) {
       sy = e.touches[0].clientY
     }
     const onEnd = (e: TouchEvent) => {
+      if (kbLock.current) return // locked: keyboard only
       const dx = e.changedTouches[0].clientX - sx
       const dy = e.changedTouches[0].clientY - sy
       if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.4) navigateLocal(dx < 0 ? 1 : -1)

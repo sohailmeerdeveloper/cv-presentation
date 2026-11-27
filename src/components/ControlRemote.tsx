@@ -25,7 +25,7 @@ const buzz = (ms = 12) => {
 }
 
 export function ControlRemote({ control }: { control: RealtimeControl }) {
-  const { connected, position, lock, isHolder, lockedByOther, controllerId, navigate, claim, release, goTo, remoteCount } = control
+  const { connected, position, lock, isHolder, lockedByOther, controllerId, navigate, claim, release, goTo, remoteCount, keyboardLock } = control
   const [notice, setNotice] = useState<string | null>(null)
   const [pressed, setPressed] = useState<'back' | 'next' | null>(null)
 
@@ -48,12 +48,12 @@ export function ControlRemote({ control }: { control: RealtimeControl }) {
   const scene = SCENES[position.index]
   const next = stepPosition(position, 1)
   const nextScene = isLast(position) ? null : SCENES[next.index]
-  const disabled = lockedByOther
+  const disabled = lockedByOther || keyboardLock
 
   const press = (dir: 1 | -1) => {
     if (disabled) {
       buzz(40)
-      setNotice('Another device has control. Ask them to release it first.')
+      setNotice(keyboardLock ? 'The computer is locked to its keyboard. Turn the lock off on the computer.' : 'Another device has control. Ask them to release it first.')
       return
     }
     const ok = navigate(dir)
@@ -97,11 +97,9 @@ export function ControlRemote({ control }: { control: RealtimeControl }) {
           <span className="mt-1 flex items-center gap-2 text-[13px] text-paper/80">
             <motion.span
               className="block h-2.5 w-2.5 rounded-full"
-              style={{ backgroundColor: connected ? '#3DDC84' : colors.mute }}
-              animate={connected ? { scale: [1, 1.25, 1] } : { scale: 1 }}
-              transition={connected ? { duration: 2, repeat: Infinity } : undefined}
+              style={{ backgroundColor: keyboardLock ? colors.accent : connected ? '#3DDC84' : colors.mute }}
             />
-            {connected ? 'Connected' : 'Connecting…'}
+            {keyboardLock ? 'Locked on the computer' : connected ? 'Connected' : 'Connecting…'}
           </span>
           <span className="mt-0.5 text-[12px] text-paper/40">This phone: {shortId(controllerId)}</span>
         </div>
@@ -152,7 +150,8 @@ export function ControlRemote({ control }: { control: RealtimeControl }) {
                 <rect x="10" y="21" width="28" height="20" rx="5" fill={colors.mute} />
                 <path d="M16 21v-5a8 8 0 0 1 16 0v5" stroke={colors.mute} strokeWidth="4" strokeLinecap="round" />
               </svg>
-              <p className="text-[20px] font-semibold leading-snug">Another device is controlling this presentation</p>
+              <p className="text-[20px] font-semibold leading-snug">{keyboardLock ? 'Locked on the computer' : 'Another device is controlling this presentation'}</p>
+              {keyboardLock && <p className="text-[14px] text-paper/50">Slides are moved with the computer’s keyboard. Turn the lock off on the computer to use this phone again.</p>}
             </motion.div>
           ) : (
             <motion.div
