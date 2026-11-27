@@ -299,7 +299,10 @@ function Stopwatch() {
         const a = (i / 12) * Math.PI * 2
         return <line key={i} x1={100 + Math.sin(a) * 74} y1={124 - Math.cos(a) * 74} x2={100 + Math.sin(a) * 82} y2={124 - Math.cos(a) * 82} stroke={colors.ink} strokeWidth="4" strokeLinecap="round" />
       })}
-      <motion.line x1="100" y1="124" x2="100" y2="54" stroke={colors.accent} strokeWidth="6" strokeLinecap="round" style={{ transformOrigin: '100px 124px' }} animate={{ rotate: [0, 360] }} transition={{ duration: 7.4, repeat: Infinity, ease: 'linear' }} />
+      {/* Native SVG rotate pins the pivot exactly on the centre pin (100,124). */}
+      <line x1="100" y1="124" x2="100" y2="54" stroke={colors.accent} strokeWidth="6" strokeLinecap="round">
+        <animateTransform attributeName="transform" type="rotate" from="0 100 124" to="360 100 124" dur="7.4s" repeatCount="indefinite" />
+      </line>
       <circle cx="100" cy="124" r="8" fill={colors.ink} />
     </svg>
   )
