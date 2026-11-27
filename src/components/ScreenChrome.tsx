@@ -2,9 +2,8 @@
  * Projector chrome:
  *   • a thin progress line along the bottom edge
  *   • a connection dot (bottom-left)
- *   • big round Back / Next buttons on the left and right edges. On touch
- *     screens they are always visible; with a mouse they appear whenever
- *     the pointer moves and hide again after a few seconds.
+ *   • big round Back / Next buttons on the left and right edges, greyed
+ *     out until hovered (no auto-hide, so they never flicker)
  *   • Fullscreen toggle (bottom-right)
  */
 import { useEffect, useRef, useState } from 'react'
@@ -13,10 +12,48 @@ import type { RealtimeControl } from '../hooks/useRealtimeControl'
 import { isFirst, isLast, SCENE_COUNT } from '../lib/sceneConfig'
 import { colors } from '../styles/theme'
 
+/**
+ * Edge Back / Next button. Defined at module level so it is never remounted
+ * (a remount replays its fade and looks like blinking). Sits quietly greyed
+ * out and only lights up in colour when hovered.
+ */
+function NavButton({ dir, disabled, coarse, onClick }: { dir: 1 | -1; disabled: boolean; coarse: boolean; onClick: () => void }) {
+  const [hover, setHover] = useState(false)
+  const lit = hover && !disabled
+  return (
+    <button
+      type="button"
+      aria-label={dir === 1 ? 'Next slide' : 'Previous slide'}
+      onClick={onClick}
+      disabled={disabled}
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
+      className="fixed top-1/2 z-50 flex items-center justify-center rounded-full border-2 text-white active:scale-90"
+      style={{
+        [dir === 1 ? 'right' : 'left']: 'max(10px, 1.4vmin)',
+        width: 'max(64px, 8vmin)',
+        height: 'max(64px, 8vmin)',
+        marginTop: 'calc(max(64px, 8vmin) / -2)',
+        background: lit ? (dir === 1 ? colors.accent : 'rgba(14,23,38,0.9)') : 'rgba(120,128,140,0.35)',
+        borderColor: lit ? 'rgba(255,255,255,0.8)' : 'rgba(255,255,255,0.25)',
+        boxShadow: lit ? '0 6px 20px rgba(0,0,0,0.35)' : 'none',
+        opacity: disabled ? 0 : lit ? 1 : coarse ? 0.6 : 0.3,
+        cursor: disabled ? 'default' : 'pointer',
+        pointerEvents: disabled ? 'none' : 'auto',
+        transition: 'background 0.25s, border-color 0.25s, box-shadow 0.25s, opacity 0.25s, transform 0.15s',
+      }}
+    >
+      <svg width="42%" height="42%" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <path d={dir === 1 ? 'M9 4l8 8-8 8' : 'M15 4l-8 8 8 8'} />
+      </svg>
+    </button>
+  )
+}
+
 export function ScreenChrome({ control }: { control: RealtimeControl }) {
   const { connected, position, navigateLocal } = control
   const [isFullscreen, setIsFullscreen] = useState(false)
-  const coarse = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches
+  const coarse = typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches
   const [awake, setAwake] = useState(true)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 
@@ -47,35 +84,6 @@ export function ScreenChrome({ control }: { control: RealtimeControl }) {
   const showNav = coarse || awake
   const progress = (position.index + 1) / SCENE_COUNT
 
-  const NavButton = ({ dir }: { dir: 1 | -1 }) => {
-    const disabled = dir === 1 ? isLast(position) : isFirst(position)
-    return (
-      <motion.button
-        type="button"
-        aria-label={dir === 1 ? 'Next slide' : 'Previous slide'}
-        onClick={() => navigateLocal(dir)}
-        className="fixed top-1/2 z-50 flex items-center justify-center rounded-full border-2 text-white backdrop-blur"
-        style={{
-          [dir === 1 ? 'right' : 'left']: 'max(10px, 1.4vmin)',
-          width: 'max(64px, 8vmin)',
-          height: 'max(64px, 8vmin)',
-          marginTop: 'calc(max(64px, 8vmin) / -2)',
-          background: dir === 1 ? 'rgba(232,97,60,0.92)' : 'rgba(14,23,38,0.75)',
-          borderColor: 'rgba(255,255,255,0.6)',
-          boxShadow: '0 6px 20px rgba(0,0,0,0.35)',
-          pointerEvents: showNav && !disabled ? 'auto' : 'none',
-        }}
-        animate={{ opacity: showNav ? (disabled ? 0.25 : coarse ? 0.85 : 1) : 0, x: showNav ? 0 : dir * 30 }}
-        whileTap={{ scale: 0.88 }}
-        transition={{ duration: 0.3 }}
-      >
-        <svg width="42%" height="42%" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-          <path d={dir === 1 ? 'M9 4l8 8-8 8' : 'M15 4l-8 8 8 8'} />
-        </svg>
-      </motion.button>
-    )
-  }
-
   return (
     <>
       {/* progress line */}
@@ -92,8 +100,8 @@ export function ScreenChrome({ control }: { control: RealtimeControl }) {
         />
       </div>
 
-      <NavButton dir={-1} />
-      <NavButton dir={1} />
+      <NavButton dir={-1} disabled={isFirst(position)} coarse={coarse} onClick={() => navigateLocal(-1)} />
+      <NavButton dir={1} disabled={isLast(position)} coarse={coarse} onClick={() => navigateLocal(1)} />
 
       <motion.button
         type="button"
